@@ -68,15 +68,16 @@ def add_areas(L):
 
 def edge(a, fits, side, y0, y1):
     """A walk-in rectangle at the map's west or east edge, over the rows y0-y1: from the edge to just inside the farthest ground Goku can
-    stand on there (positions are a 16x8 footprint's corner), and a spot a little further in, to arrive at coming the other way."""
+    stand on there (positions are a 16x8 footprint's corner), at least 16 pixels deep (ground that runs right to the edge would otherwise
+    leave a sliver Goku can't step into), and a spot a little further in, to arrive at coming the other way."""
     W = a.W * 8
     xs = [x for x in range(0, W, 4) for y in range(y0, y1, 4) if fits(a, x, y)]
     assert xs, (a, side, y0, y1)
     if side == 'west':
         x = min(xs); ys = [y for y in range(y0, y1, 4) if fits(a, x, y)]; y = ys[len(ys) // 2]
-        return (0, y0, x + 4, y1), (x + 24, y)
+        return (0, y0, max(x + 4, 16), y1), (max(x, 8) + 24, y)
     x = max(xs); ys = [y for y in range(y0, y1, 4) if fits(a, x, y)]; y = ys[len(ys) // 2]
-    return (x - 3, y0, W, y1), (x - 24, y)
+    return (min(x - 3, W - 16), y0, W, y1), (min(x, W - 24) - 24, y)
 
 
 # the doors between areas: (area, side, rows) -> (area, side, rows); filled in by install() as each area is built
