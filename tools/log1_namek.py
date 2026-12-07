@@ -1,9 +1,10 @@
 """Expanded Namek (post-game): Elder Moori's village and the highlands on the way there, his two requests, and Porunga's three wishes.
-All text here is original; no art is stored (the new areas are LoG1's own maps in new colours, made at build time).
+All text here is original; no art is stored (the new areas' maps are tools/log1_newmaps.py's, made at build time from LoG1's own tiles).
 
-After the ending the Namekians are home. East of the landing village (area 24) a path climbs into the Namek Highlands (area 72: LoG1's
-area 40, the rocky ground of Frieza's last fight, in cool highland colours), and past them lies Elder Moori's Village (area 71: LoG1's
-area 31, three Namekian houses, at sunset), with two houses to visit (73, 74: LoG1's 32 and 33). Moori asks two things:
+After the ending the Namekians are home. East of the landing village (area 24) a path climbs into the Namek Highlands (area 72: a new map
+of terraces round a great rock mound), and past them lies Elder Moori's Village (area 71: a new map, three Namekian houses round a sandy
+square on an island in Namek's green sea), with two houses to visit (73, 74: Namekian rooms with their furniture rearranged). Moori's is
+the house at the head of the square; the second is on the east island; the third's owner stands in his doorway. Moori asks two things:
     Frieza's stragglers: three squads of his soldiers still hide in the highlands. Beat all six; Moori gives Goku the Saiyan Boots they left.
     The lost children: three Namekian children wandered off into the highlands. Find each and send him home; Moori's healers give Goku
         three Senzu Beans.
@@ -24,9 +25,11 @@ sys.path[:0] = [os.path.join(ROOT, 'tools'), os.path.join(ROOT, 'vendor', 'gero-
 NOOP, QF = 895, 420
 POSTGAME = QF + 68
 VILLAGE, HIGHLANDS, HOUSE_A, HOUSE_B, LANDING = 71, 72, 73, 74, 24
-SOURCE = {VILLAGE: 31, HIGHLANDS: 40, HOUSE_A: 32, HOUSE_B: 33}
+MAP = {VILLAGE: 'village', HIGHLANDS: 'highlands', HOUSE_A: 'house_a', HOUSE_B: 'house_b'}      # tools/log1_newmaps.py's maps
+SOURCE = {VILLAGE: 31, HIGHLANDS: 40, HOUSE_A: 32, HOUSE_B: 33}      # whose area file each starts from (LoG1's village, battlefield, rooms)
 MUSIC = {VILLAGE: 8, HIGHLANDS: 5, HOUSE_A: 8, HOUSE_B: 8}           # LoG1's Namek village song; the highlands get Namek's open-country song
-START = {VILLAGE: (56, 584), HIGHLANDS: (40, 296), HOUSE_A: (176, 136), HOUSE_B: (176, 136)}
+START = {VILLAGE: (24, 528), HIGHLANDS: (40, 376), HOUSE_A: (176, 136), HOUSE_B: (176, 136)}
+HOUSE_OF = {HOUSE_A: 'moori', HOUSE_B: 'house_b'}                    # which of the village's houses each room is (house_c has no room)
 NAMES = {VILLAGE: "Moori's Village", HIGHLANDS: 'Namek Highlands', HOUSE_A: "Moori's Village", HOUSE_B: "Moori's Village"}
 
 MET, Q1_OPEN, Q1_PAID, Q2_PAID, PG_DONE, HINT = 920, 921, 922, 923, 924, 925
@@ -37,62 +40,30 @@ PG_ASK, PG_W1, PG_W2 = 981, 982, 983             # src/flight.c porunga_ask; the
 DB_DARK, DB_POWER, DB_MASTERY, DB_GEAR = 796, 780, 781, 783
 SAIYAN_BOOTS, SENZU = 107, 11
 
-MOORI = dict(sprite='guru', at=(470, 196), look='moori')                  # on the open green east of the first house (a roof hides anyone behind it)
-HOME = [(436, 236), (476, 236), (516, 236)]                           # where the children stand once they're home
-VILLAGERS = [dict(area=VILLAGE, sprite='namekian1', at=(176, 216), talk="Elder Moori says you saved all of Namek. Twice! Or was it once, and very loudly?"),
-             dict(area=VILLAGE, sprite='namekian2', at=(780, 300), talk="We planted new Ajissa trees the day we came home. In a hundred years this whole valley will be green again."),
+MOORI = dict(sprite='guru', at=(440, 300), look='moori')                  # at the head of the sandy square, below his house
+HOME = [(400, 336), (440, 336), (480, 336)]                           # where the children stand once they're home
+VILLAGERS = [dict(area=VILLAGE, sprite='namekian1', at=(144, 408), talk="Oh, don't mind the mess in there! Elder Moori says you saved all of Namek. Twice! Or was it once, and very loudly?"),
+             dict(area=VILLAGE, sprite='namekian2', at=(760, 330), talk="We planted new Ajissa trees the day we came home. In a hundred years this whole valley will be green again."),
              dict(area=HOUSE_A, sprite='namekian3', at=(120, 96), talk="Make yourself at home. Namekians only drink water, so I'm afraid there's nothing else to offer you."),
              dict(area=HOUSE_B, sprite='namekian4', at=(220, 96), talk="When the Dragon Balls are idle, the Elder keeps them in a stone box under the floor. Don't tell anyone I said that.")]
-KIDS = [dict(at=(220, 230), look='kid1', robe=(120, 170, 255), name='Cargo', line="I was chasing a Namek frog and now I don't know where I am..."),
-        dict(at=(560, 300), look='kid2', robe=(255, 150, 120), name='Pine', line="I wanted to see the place where Frieza fought. It's just rocks."),
-        dict(at=(780, 560), look='kid3', robe=(150, 230, 140), name='Ruu', line="The others dared me to sleep out here. I don't like the noises.")]
-SQUADS = [[(330, 150), (370, 170)], [(640, 420), (680, 440)], [(860, 230), (880, 270)]]
+KIDS = [dict(at=(100, 280), look='kid1', robe=(120, 170, 255), name='Cargo', line="I was chasing a Namek frog and now I don't know where I am..."),
+        dict(at=(720, 330), look='kid2', robe=(255, 150, 120), name='Pine', line="I wanted to see the place where Frieza fought. It's just rocks."),
+        dict(at=(880, 540), look='kid3', robe=(150, 230, 140), name='Ruu', line="The others dared me to sleep out here. I don't like the noises.")]
+SQUADS = [[(280, 400), (320, 420)], [(560, 500), (600, 520)], [(820, 380), (850, 410)]]
 SOLDIERS = ['hench2', 'hench4', 'hench6']
 
 
-def tone(kind):
-    """A tile palette's new colours: 'sunset' for the village (blue ground to sea-green, green sea to deep teal, sand to gold, rocks warm),
-    'highlands' (blue ground to pale lavender-grey stone, green to dark pine, brown cliffs to slate)."""
-    def f(pal):
-        out = []
-        for r, g, b in pal:
-            h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255); d = h * 360
-            if s > 0.15:
-                if kind == 'sunset':
-                    if 170 <= d <= 250: h, s, v = 165 / 360, s * 0.75, v * 0.95
-                    elif 70 <= d < 170: h, s, v = 185 / 360, s * 0.85, v * 0.7
-                    elif 45 <= d < 70: h, s = 40 / 360, min(1, s * 1.15)
-                    else: h, v = (d + 12) % 360 / 360, v * 0.95
-                else:
-                    if 170 <= d <= 250: h, s, v = 255 / 360, s * 0.35, min(1, v * 1.02)
-                    elif 70 <= d < 170: h, s, v = 150 / 360, s * 0.7, v * 0.6
-                    elif d < 45 or d > 330: h, s, v = 220 / 360, s * 0.3, v * 0.8
-            out.append(tuple(int(round(c * 255)) for c in colorsys.hsv_to_rgb(h, s, v)))
-        return out
-    return f
-
-
 def add_areas(L):
-    """Areas 71-74 in the converted data: the source maps with recoloured tiles; the village's houses lead into 73 and 74, which lead back."""
-    from PIL import Image
-    M = os.path.join(L, 'assets', 'maps')
-    for n, src in SOURCE.items():
-        t = tone('highlands' if n == HIGHLANDS else 'sunset')
-        for f in os.listdir(os.path.join(M, 'tiles')):
-            m = re.match(r'area%02d(_block\d+)?\.png$' % src, f)
-            if not m: continue
-            im = Image.open(os.path.join(M, 'tiles', f)); assert im.mode == 'P'
-            pal = im.getpalette(); rgb = [tuple(pal[i:i + 3]) for i in range(0, len(pal), 3)]
-            out = im.copy(); out.putpalette([c for x in t(rgb) for c in x]); out.save(os.path.join(M, 'tiles', 'area%02d%s.png' % (n, m.group(1) or '')))
-        tmx = open(os.path.join(M, 'area%02d.tmx' % src)).read()
-        tmx = tmx.replace('tiles/area%02d' % src, 'tiles/area%02d' % n).replace('name="area%02d"' % src, 'name="area%02d"' % n)
-        tmx = tmx.replace('<property name="area" type="int" value="%d"/>' % src, '<property name="area" type="int" value="%d"/>' % n)
-        open(os.path.join(M, 'area%02d.tmx' % n), 'w').write(tmx)
-        info = json.load(open(os.path.join(L, 'assets', 'areas', 'area%02d.json' % src)))
-        redirect = {32: HOUSE_A, 33: HOUSE_B, 31: VILLAGE}
-        doors = [dict(t, to_area=redirect[t['to_area']]) for t in info['triggers'] if t['kind'] == 'warp' and t['to_area'] in redirect]
-        json.dump(dict(info, area=n, actors=[], pickups=[], objects=[], triggers=doors, start=list(START[n]), music=MUSIC[n]),
-                  open(os.path.join(L, 'assets', 'areas', 'area%02d.json' % n), 'w'))
+    """Areas 71-74 in the converted data, from tools/log1_newmaps.py's maps: the village's two open houses lead into 73 and 74, which lead back."""
+    import log1_newmaps
+    spots = log1_newmaps.load('village')[2]['meta']['spots']
+    warp = lambda rect, to, x, y: dict(label='nm_door_%d' % to, kind='warp', rect=list(rect), mode=1, arg=0, to_area=to, to_x=x, to_y=y)
+    doors = {VILLAGE: [warp(spots['doors'][HOUSE_OF[h]], h, *START[h]) for h in (HOUSE_A, HOUSE_B)]}
+    for h in (HOUSE_A, HOUSE_B): doors[h] = [warp((145, 145, 215, 167), VILLAGE, *spots['outside'][HOUSE_OF[h]])]     # LoG1's rooms' way out
+    for n, name in MAP.items():
+        info = json.load(open(os.path.join(L, 'assets', 'areas', 'area%02d.json' % SOURCE[n])))
+        info = dict(info, actors=[], pickups=[], objects=[], triggers=doors.get(n, []), start=list(START[n]), music=MUSIC[n])
+        log1_newmaps.add_area(L, name, n, info)
 
 
 def edge(a, fits, side, y0, y1):
@@ -109,7 +80,7 @@ def edge(a, fits, side, y0, y1):
 
 
 # the doors between areas: (area, side, rows) -> (area, side, rows); filled in by install() as each area is built
-PATHS = [((LANDING, 'east', (200, 330)), (HIGHLANDS, 'west', (230, 340))), ((HIGHLANDS, 'east', (340, 430)), (VILLAGE, 'west', (540, 620)))]
+PATHS = [((LANDING, 'east', (200, 330)), (HIGHLANDS, 'west', (290, 460))), ((HIGHLANDS, 'east', (330, 490)), (VILLAGE, 'west', (470, 590)))]
 EDGES = {}                                                          # (area, side) -> (rect, arrival)
 
 
@@ -235,7 +206,7 @@ def install(n, a, fits, r, actors, put, named, spawns, foe, walkins, BF_IDX, spo
             for j, at in enumerate(squad):
                 k = STRAGGLER + 2 * s + j
                 foe(SOLDIERS[s], at[0], at[1], 'set:%d & clear:%d' % (Q1_OPEN, k), k, 6 + 2 * s, False, 41)
-        for at, sprite in (((200, 420), 'ptero2'), ((480, 200), 'trex'), ((720, 330), 'ptero2'), ((420, 520), 'trex'), ((880, 470), 'ptero2')):
+        for at, sprite in (((150, 500), 'ptero2'), ((380, 140), 'trex'), ((690, 470), 'ptero2'), ((300, 540), 'trex'), ((900, 470), 'ptero2')):
             foe(sprite, at[0], at[1], 'set:%d' % POSTGAME, NOOP, 4, False, 41)
 
 

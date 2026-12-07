@@ -34,6 +34,7 @@ import os, struct, sys
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, 'tools'), os.path.join(ROOT, 'vendor', 'gero-tools', 'tools')]
+import log1_bardock  # noqa: E402
 
 NOOP, QF = 895, 420
 POSTGAME = QF + 68
@@ -173,12 +174,12 @@ FILMS = [
          hint=None),
     # Bardock's vision (post-game, any time after the ending): Raditz's pod at the Crash Site pulls Goku into a dream of his father's last stand on
     # Planet Vegeta (tools/log1_bardock.py: area 70, and his figure; src/skills.c makes Goku Bardock there). It plays again until it is seen through.
-    dict(key='bardock', area=VISION, centre=(352, 470), gate=None, met=951, here=952, lead=953, paid=954, exp=2, replay=True,
+    dict(key='bardock', area=VISION, centre=log1_bardock.CENTRE, gate=None, met=951, here=952, lead=953, paid=954, exp=2, replay=True,
          lead_area=9, lead_rect=(296, 96, 424, 208),
          lead_text=[('narrator', "Raditz's pod still lies in its crater, cracked and cold. Inside it, a scouter blinks on by itself."),
                     ('goku', "Raditz said our father was a Saiyan warrior... I wonder what he was like."),
                     ('narrator', "Goku picks up the scouter. Static roars in his head, then a voice that sounds just like his own...")],
-         lead_effects=lambda st: ['set_flag %d' % FLASH] + st.warp(VISION, 352, 500),        # clear of the map's foot, where the screen shows past it
+         lead_effects=lambda st: ['set_flag %d' % FLASH] + st.warp(VISION, *log1_bardock.START),       # the launch field's open middle
          arrive=[('narrator', "Planet Vegeta, long ago. A low-class Saiyan warrior named Bardock has seen the future in his dreams: Frieza is "
                   "coming to wipe out his people."),
                  ('bardock', "Nobody believed me. Fine. Then I'll stop Frieza myself!")],

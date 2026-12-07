@@ -60,8 +60,10 @@ walk_into(N.HIGHLANDS, N.EDGES[(N.HIGHLANDS, 'east')][0], 'vil'); check("past th
 cur[0] = 'vil'; run(['30'], 'vil2'); walk_into(N.VILLAGE, N.EDGES[(N.VILLAGE, 'west')][0], 'back'); check('and back west into the highlands', area_no() == N.HIGHLANDS, area_no())
 
 cur[0] = 'vil2'; mx, my = talk_near(N.MOORI['at'], 'moori'); check('Moori asks for help', flag(N.MET) == 1 and flag(N.Q1_OPEN) == 1, (flag(N.MET), flag(N.Q1_OPEN)))
-# a house, both ways (the first of the village's doors: LoG1's area 31 door into 32)
-cur[0] = 'moori'; run(place(852, 256, 1) + ['10', '30 UP', '200'], 'house'); check('a house door opens into it', area_no() == N.HOUSE_A, area_no())
+# a house, both ways (Moori's own door, tools/log1_newmaps.py's village)
+import log1_newmaps  # noqa: E402
+dx0, dy0, dx1, dy1 = log1_newmaps.load('village')[2]['meta']['spots']['doors']['moori']
+cur[0] = 'moori'; run(place(dx0 + 12, dy1 + 8, 1) + ['10', '30 UP', '200'], 'house'); check('a house door opens into it', area_no() == N.HOUSE_A, area_no())
 run(['20', '40 DOWN', '200'], 'house2'); check('and out again', area_no() == N.VILLAGE, area_no())
 
 cur[0] = 'moori'; walk_into(N.VILLAGE, N.EDGES[(N.VILLAGE, 'west')][0], 'hl2')

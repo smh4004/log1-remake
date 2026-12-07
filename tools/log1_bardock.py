@@ -19,14 +19,15 @@ darker, a red band crosses his forehead (one row, three above his eyes, or from 
 never his raised arms), and the scar runs down his left cheek (our right, from the front).
 tools/log1_party.py makes the figure a form of Goku's record; src/skills.c puts it on him while he is on Planet Vegeta.
 
-Planet Vegeta (area 70): LoG1's Namek landing site (area 24, Saiyan pods in their craters) in Planet Vegeta's rust reds, written into the
-converted data like Yardrat (tools/log1_yardrat.py). No doors: the vision's lists take Goku there and back.
+Planet Vegeta (area 70): a new map (tools/log1_newmaps.py 'vegeta'): the Saiyans' launch field below their city, craters and attack pods
+between rust-red mesas, the city's domes and towers along the plateau to the north. No doors: the vision's lists take Goku there and back.
 
     COLOURS                                       LoG2 colour slot -> RGB for the new colours, for log1_party.colour_map
     as_bardock(g, d)                              one LoG2 Goku frame (LoG2 indices) in Bardock's colours, direction d (0 down, 1 up, 2/3 side)
     bardock_anim(ins, l2, src, k, cmap, cache, want, sl)    one BF animation from LoG2 animation k (as sprites.log2_anim)
     check(l2)                                     the audit: python3 tools/log1_bardock.py check
     add_area(L)                                   before the areas are built: writes area 70 into the converted LoG1 data
+    START, CENTRE                                 where the vision puts Goku, and the middle of the fight (open ground in the launch field)
 """
 import struct
 import numpy as np
@@ -203,42 +204,16 @@ def check(l2):
 
 
 # ---------- the vision's world: Planet Vegeta ----------
-VISION, SOURCE, MUSIC = 70, 24, 6                    # LoG1's Namek landing site (area 24: the Saiyans' pods in their craters); Frieza's base's music
-START = (352, 592)                                   # area 24's own start: the path in at the bottom
-
-
-def recolour_tiles(pal):
-    """Namek's blue ground to Planet Vegeta's rust-red dust, its brown cliffs to dark crimson rock, green to ochre, sand to orange. Greys stay."""
-    import colorsys
-    out = []
-    for r, g, b in pal:
-        h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255); d = h * 360
-        if s > 0.15:
-            if 170 <= d <= 250: h, s, v = 14 / 360, min(1, s * 0.85 + 0.1), v * 0.82          # the ground
-            elif d < 45 or d > 330: h, s, v = 355 / 360, min(1, s * 1.1), v * 0.7           # cliffs and rocks
-            elif d < 70: h, s = 28 / 360, min(1, s * 1.1)                                    # sand
-            elif d < 170: h, s, v = 38 / 360, s * 0.8, v * 0.75                              # grass and trees
-        out.append(tuple(int(round(c * 255)) for c in colorsys.hsv_to_rgb(h, s, v)))
-    return out
+VISION, SOURCE, MUSIC = 70, 24, 6                    # the area file starts from LoG1's Namek landing site's (area 24); Frieza's base's music
+START, CENTRE = (408, 500), (408, 468)               # the open middle of the launch field (tools/log1_newmaps.py 'vegeta')
 
 
 def add_area(L):
-    """Area 70 in the converted data: area 24's map with recoloured tiles, no actors or doors."""
-    import json, os, re
-    from PIL import Image
-    M = os.path.join(L, 'assets', 'maps')
-    for f in os.listdir(os.path.join(M, 'tiles')):
-        m = re.match(r'area%02d(_block\d+)?\.png$' % SOURCE, f)
-        if not m: continue
-        im = Image.open(os.path.join(M, 'tiles', f)); assert im.mode == 'P'
-        pal = im.getpalette(); rgb = [tuple(pal[i:i + 3]) for i in range(0, len(pal), 3)]
-        out = im.copy(); out.putpalette([c for t in recolour_tiles(rgb) for c in t]); out.save(os.path.join(M, 'tiles', 'area%02d%s.png' % (VISION, m.group(1) or '')))
-    tmx = open(os.path.join(M, 'area%02d.tmx' % SOURCE)).read()
-    tmx = tmx.replace('tiles/area%02d' % SOURCE, 'tiles/area%02d' % VISION).replace('name="area%02d"' % SOURCE, 'name="area%02d"' % VISION)
-    tmx = tmx.replace('<property name="area" type="int" value="%d"/>' % SOURCE, '<property name="area" type="int" value="%d"/>' % VISION)
-    open(os.path.join(M, 'area%02d.tmx' % VISION), 'w').write(tmx)
+    """Area 70 in the converted data: tools/log1_newmaps.py's Planet Vegeta, no actors or doors."""
+    import json, os
+    import log1_newmaps
     info = json.load(open(os.path.join(L, 'assets', 'areas', 'area%02d.json' % SOURCE)))
-    json.dump(dict(info, area=VISION, actors=[], pickups=[], objects=[], triggers=[], start=list(START), music=MUSIC), open(os.path.join(L, 'assets', 'areas', 'area%02d.json' % VISION), 'w'))
+    log1_newmaps.add_area(L, 'vegeta', VISION, dict(info, actors=[], pickups=[], objects=[], triggers=[], start=list(START), music=MUSIC))
 
 
 if __name__ == '__main__':
