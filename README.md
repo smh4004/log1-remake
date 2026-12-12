@@ -30,3 +30,7 @@ Then `make extract` in both, and:
 python3 tools/measure_log1.py <log1-decomp> <buusfury-decomp> rom/log1.gba
 ```
 Results are summarised in `docs/m1_measurements.md`.
+
+## Background
+`docs/webfoot_making_of_log2.md`: notes on Webfoot's 2003 making-of video for Legacy of Goku II (sprite box, mirrored side views,
+separate props, 4-frame walks, tile kits, dialogue, the developer menu).
