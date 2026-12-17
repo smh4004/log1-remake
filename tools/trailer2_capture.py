@@ -1,5 +1,5 @@
 """Records the Toonami trailer's post-game clips (tools/trailer2_render.py) with the test harness, 30 frames a second: the films' villains,
-Bardock on Planet Vegeta, the new Namek maps and Porunga, Yardrat and Instant Transmission, the Spirit Bomb, the party, and Shenron. The
+Bardock on Planet Vegeta, the new Namek maps and Porunga, Yardrat and Instant Transmission, the Spirit Bomb and the party. The
 story's clips come from tools/trailer_capture.py (the same harness, the same frame rate).
 
     python3 tools/trailer2_capture.py <outdir> [clip ...]
@@ -14,7 +14,7 @@ OUT = os.path.abspath(sys.argv[1]); S = os.path.join(OUT, '_s'); os.makedirs(S, 
 sys.argv = [sys.argv[0], os.path.join(ROOT, 'out', 'slice', 'slice.gba'), S]
 _head = open(os.path.join(ROOT, 'tools', 'movies_test.py')).read()
 exec(_head[:_head.index("run(open(os.path.join(ROOT, 'tools', 'routes'")])                 # run, rd, flag, setf, place, foes, beat, go, enter, lead...
-import log1_namek as N, log1_yardrat as Y, log1_party as P, log1_dragonballs as DB  # noqa: E402
+import log1_namek as N, log1_yardrat as Y, log1_party as P  # noqa: E402
 
 FILM = {f['key']: (k, f) for k, f in enumerate(M.FILMS)}
 SEL = 0x03001575                                                       # the selected move's slot (Goku's record)
@@ -167,7 +167,7 @@ def _kk_taught(t):
 
 
 @step('sb_field', 'kk_taught')
-def _sb_field(t): go(34, t); run(hp_full() + ['60'], t)                # a battlefield with enemies to throw it at
+def _sb_field(t): run(w8(SEL, 0), t); go(34, t); run(hp_full() + ['60'], t)   # a battlefield with enemies to throw it at (B: a ki blast, not the picker)
 
 
 # the party (party_test's steps): Krillin at Kame House, Piccolo at the Lookout, Vegeta at Capsule Corp
@@ -191,19 +191,6 @@ def as_who(c, rights):
 
 
 step('as_piccolo', 'party')(as_who(P.PICCOLO, 1)); step('as_krillin', 'party')(as_who(P.KRILLIN, 2)); step('as_vegeta', 'party')(as_who(P.VEGETA, 3))
-
-
-# Shenron (dragonball_test's steps): the radar from Bulma, six balls in hand, the seventh in the Battlegrounds
-@step('db_radar', 'post')
-def _db_radar(t): talk_p(320, 192, t)
-
-
-@step('db_six', 'db_radar')
-def _db_six(t):
-    by = {}
-    for k in range(6): f = DB.DB_BALL + k; by[f >> 3] = by.get(f >> 3, rd(FLAGS + (f >> 3), 1)[0]) | 1 << (f & 7)
-    run(['w8 %08x 01' % (0x0300106A + DB.ITEM + k) for k in range(6)] + ['w8 %08x %02x' % (FLAGS + a, v) for a, v in by.items()], t)
-    run(w32(0x0300617C, LISTS[str(DB.AREAS[6])]) + ['300'] + ['2 A', '30'] * 14 + ['200'], t)
 
 
 # ---------------------------------------------------------------- clips
@@ -330,19 +317,6 @@ def _switch(n):                                                        # L + SEL
     c = Clip(n, 'party'); c.rec((20, ''), (10, 'L'), (2, 'L+SELECT'), (10, 'L'), (60, ''))
     for _ in range(3): c.rec((4, 'RIGHT'), (50, ''))
     c.rec((4, 'A'), (200, '')); c.done()
-
-
-@clip('shenron')
-def _shenron(n):
-    SP = DB.spots(os.path.join(ROOT, 'out', 'converted', 'log1data')); x, y = SP[DB.AREAS[6]]
-    for dx, dy, d, key in ((0, 30, 1, 'UP'), (0, -24, 0, 'DOWN'), (30, 0, 2, 'LEFT'), (-30, 0, 3, 'RIGHT')):
-        cur[0] = 'db_six'; run(place(x + dx, y + dy, d) + ['10', '20 ' + key, '30'], '_try')
-        if flag(DB.DB_BALL + 6): break
-    c = Clip(n, 'db_six'); c.go(place(x + dx, y + dy, d)); c.rec((20, ''), (20, key), (30, ''))
-    for _ in range(25):
-        if rd(0x03005F30, 1)[0] == 1: break
-        c.rec((2, 'A'), (70, ''))
-    c.rec((150, '')); c.done()
 
 
 if __name__ == '__main__':
