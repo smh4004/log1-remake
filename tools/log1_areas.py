@@ -38,6 +38,62 @@ def fits(a, x, y, bw=16, bh=8):
     return y1 <= a.H and x1 <= a.W and bool((a.L['walkable'][y >> 3:y1, x >> 3:x1] > 0).all())
 
 
+def reach(a):
+    """Where the player's 16x8 box can stand and get to on foot from the area's ways in: its start, every door into it (this area's own
+    included) and the Namek edge paths. A boolean array over (y // 4, x // 4), worked out once per area. Spots for people and enemies
+    come from here, so nobody stands on a ledge, a wall top or a cliff the player can't climb to."""
+    if getattr(a, '_reach', None) is not None: return a._reach
+    import numpy as np
+    import scipy.ndimage as ni
+    W4, H4 = a.W * 2, a.H * 2; walk = a.L['walkable'] > 0
+    F = np.zeros((H4, W4), bool)
+    for j in range(H4):
+        y = 4 * j; y1 = (y + 15) >> 3
+        if y1 > a.H: break
+        row = walk[y >> 3:y1]
+        for i in range(W4):
+            x = 4 * i; x1 = (x + 23) >> 3
+            if x1 <= a.W and row[:, x >> 3:x1].all(): F[j, i] = True
+    lab, n = ni.label(F)
+    ways = [tuple(a.info['start'])]
+    adir = os.path.join(os.path.dirname(a.A), 'areas')
+    for f in os.listdir(adir):
+        if not (f.startswith('area') and f.endswith('.json')): continue
+        try: info = json.load(open(os.path.join(adir, f)))
+        except Exception: continue
+        ways += [(t['to_x'], t['to_y']) for t in info.get('triggers', []) if t.get('kind') == 'warp' and t.get('to_area') == a.n]
+    import log1_namek as N
+    for ends in N.PATHS:
+        for area, side, (y0, y1) in ends:
+            if area != a.n: continue
+            xs = [x for x in range(0, a.W * 8, 4) for y in range(y0, y1, 4) if fits(a, x, y)]
+            if xs: x = min(xs) if side == 'west' else max(xs); ways += [(x, y) for y in range(y0, y1, 4) if fits(a, x, y)]
+    keep = set()
+    for x, y in ways:
+        for d in range(0, 28, 4):                                   # the way in, or the nearest standing place to it
+            hit = [lab[(y + oy) // 4, (x + ox) // 4] for ox in range(-d, d + 1, 4) for oy in range(-d, d + 1, 4)
+                   if 0 <= (y + oy) // 4 < H4 and 0 <= (x + ox) // 4 < W4 and lab[(y + oy) // 4, (x + ox) // 4]]
+            if hit: keep.update(hit); break
+    if not keep and n: keep = {int(np.argmax(np.bincount(lab.ravel())[1:])) + 1}
+    a._reach = np.isin(lab, list(keep)); return a._reach
+
+
+def reachable(a, x, y):
+    """fits(), and on ground the player can walk to (reach())."""
+    if not fits(a, x, y): return False
+    R = reach(a); j, i = y // 4, x // 4
+    return 0 <= j < R.shape[0] and 0 <= i < R.shape[1] and bool(R[j, i])
+
+
+def spot(a, x, y):
+    """The nearest place to (x, y), on a 4-px ring search, where someone can stand and the player can walk up to them."""
+    for d in range(0, 400, 4):
+        for ox in range(-d, d + 1, 4):
+            for oy in range(-d, d + 1, 4):
+                if max(abs(ox), abs(oy)) == d and reachable(a, x + ox, y + oy): return x + ox, y + oy
+    raise ValueError((a.n, x, y))
+
+
 def arrival(a, x, y, key):
     """BF walks the player about 14 px in the door's direction on arrival. Returns the point to load at, so the walk ends
     on LoG1's spot or the nearest clear point, and every pixel of the walk is clear. Returns (x, y, moved distance)."""
