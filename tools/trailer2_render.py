@@ -35,7 +35,7 @@ SHOTS = [
     (b(11), b(12), 'bardock1', 100, 'full', 'DODORIA. PLANET VEGETA.', 90),
     (b(12), b(13), 'slug_crew', 100, 'full', 'THEIR CREWS', 120),
     (b(13), b(14), 'turles_crew', 20, 'full', None, 0),
-    (b(14), b(15), 'switch', 58, 'fit', 'SWITCH FIGHTERS ANY TIME', 84),
+    (b(14), b(15), 'switch', 58, 'fitlow', 'SWITCH FIGHTERS ANY TIME', 84),
     (b(15), b(16), 'vegeta', 60, 'full', 'VEGETA', 140),
     (b(16), b(17), 'piccolo', 60, 'full', 'PICCOLO', 140),
     (b(17), b(18), 'krillin', 150, 'full', 'KRILLIN', 140),
@@ -53,7 +53,7 @@ SHOTS = [
     (b(30), b(31), 'fight_base', 120, 'full', 'REAL FIGHTS', 120),
     (b(31), b(32), 'ssj', 306, 'full', 'SUPER SAIYAN', 120),
     (b(32), b(33), 'cooler_crew', 60, 'full', None, 0),
-    (b(33), b(35), 'new_boot', 400, 'full', "ON BUU'S FURY'S ENGINE", 96),
+    (b(33), b(35), 'turles_crew', 120, 'full', "ON BUU'S FURY'S ENGINE", 96),
 ] + [(round(b(35) + k * HALF, 3), round(b(35) + (k + 1) * HALF, 3), c, f, 'full', None, 0) for k, (c, f) in enumerate(
     (('cooler2', 260), ('slug2', 200), ('turles3', 230), ('bardock1', 120), ('vegeta', 130), ('piccolo', 80), ('krillin', 180), ('turles1', 90)))] + [
     (b(39), END, 'new_title', 10, 'end', None, 0),
@@ -112,9 +112,9 @@ BAND = np.clip(1.25 - np.maximum(0, np.arange(H) - H * 0.6) / (H * 0.4) * 1.0, 0
 def render(sh, k, n, clips, layers):
     t0, t1, clip, first, view, text, size = sh; p = k / max(1, n - 1); live = t0 >= START - 0.01
     src = clips.get(clip, first + k) if clip else None; f = np.zeros((H, W, 3))
-    shake = max(0, 6 - k) * 3 if live else 0; dx, dy = (shake * (-1) ** k, shake * (-1) ** (k // 2)) if view in ('full', 'fit') else (0, 0)
+    shake = max(0, 6 - k) * 3 if live else 0; dx, dy = (shake * (-1) ** k, shake * (-1) ** (k // 2)) if view in ('full', 'fit', 'fitlow') else (0, 0)
     if view == 'full': f = zoomed(src, 8 + (0.35 if live else 0.6) * p, 0.5, 0.5, dx, dy).astype(float)
-    elif view == 'fit':
+    elif view in ('fit', 'fitlow'):                                       # the whole screen; fitlow: words below it, off the game's own title
         f = backdrop(src); z = 6.75; im = zoomed(src, z, 0.5, 0.5); x0 = (W - int(240 * z)) // 2; f[:, x0:W - x0] = im[:, x0:W - x0]; f = np.roll(f, (dy, dx), (0, 1))
     elif view == 'end':
         tt = t0 + k / FPS; f = backdrop(src) * 0.8 * min(1, k / 12 + 0.3)
@@ -127,7 +127,7 @@ def render(sh, k, n, clips, layers):
         if tt > END - 1.5: f = f * max(0, (END - tt) / 1.5)
     if text:
         s = 1 + max(0, 0.45 - k * 0.09) if live else 1.0; fade = 1 if live else min(1, k / 10)
-        if view == 'full': f = f * BAND                                    # a shadow for the words to sit on
+        if view in ('full', 'fitlow'): f = f * BAND                        # a shadow for the words to sit on
         paste(f, layers[text], W // 2, H // 2 if view == 'black' else 120 if view == 'fit' else H - 180, s, fade)
     if not live:                                                            # the intro: fades in from black, no flash
         if t0 == 0: f = f * min(1, k / 20)
