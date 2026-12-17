@@ -14,9 +14,11 @@ STORY_MOVIES = (0x4E4F44, 0x1CA168)                                    # the two
 TITLE_SONG, GAME_OVER_SONG = 15, 17                                    # LoG1's song numbers: 15 plays from the intro movie through the title, 17 on its game over screen (sub_08004D5C)
 BF_DEATH_TRACK = 8                                                     # the track Buu's Fury's "You have died!" script plays
 BF_TITLE_TRACK, TRACK_BASE, TABLE_REF = 45, 53, 0x8F8
-MENU_X, MENU_Y = (0x524A, 0x5284), (0x5256, 0x5294)                    # the title menu's x (both rows) and each row's y, in Buu's Fury's code
-MENU_AT = (48, 98, 112)                                                # ...on the remastered title: centred under the logo, in the cleared ground
-                                                                       # (the arrow is drawn 4 px left of x; a row's text 24 px below its y)
+# The title menu's place: Buu's Fury draws each row's text centred on x, its top 6 px above y; three title states each set them
+# (movs r2, #120: x; movs r0, #120 / #134: the rows' y). Buu's Fury's own are x 120, rows 120 and 134.
+MENU_X = (0x524A, 0x5284, 0x1E4EE, 0x1E52E, 0x1E7CA, 0x1E800)
+MENU_Y = ((0x5256, 0x5294), (0x1E502, 0x1E53E), (0x1E7BA, 0x1E7F0))
+MENU_AT = (84, 130, 144)                                               # on the remastered title: centred under the logo, in the cleared ground
 BURST = (140, 100)                                                     # the centre of the title picture's blue rays, fitted to their edges
 BF_TITLE_PICS, BF_TITLE_PAL = (0x5414, 0x1E744, 0x1E9E0), 0x5458         # the title and menu screens' picture pointers, and the title's palette, in Buu's Fury
 OVERLAY_RANGES = ((0x51E8, 0x5228), (0x1E4A0, 0x1E540), (0x1E774, 0x1E810))
@@ -125,8 +127,9 @@ def install(r, log1, L, menu):
         p, x = image(log1, gfx, head); rows += struct.pack('<III', put(p), put(x), hold)
     rows += bytes(12); screens = put(bytes(rows))
     p, x = image(log1, gfx, SPLASH); splash = put(struct.pack('<III', put(p), put(x), 180))
-    for o in MENU_X: r[o] = MENU_AT[0]
-    for o, y in zip(MENU_Y, MENU_AT[1:]): r[o] = y
+    for o in MENU_X: assert r[o:o + 2] == b'\x78\x22', hex(o); r[o] = MENU_AT[0]
+    for o1, o2 in MENU_Y:
+        assert r[o1:o1 + 2] == b'\x78\x20' and r[o2:o2 + 2] == b'\x86\x20', hex(o1); r[o1], r[o2] = MENU_AT[1:]
     size = struct.unpack_from('<I', log1, MOVIE)[0]; assert struct.unpack_from('<H', log1, MOVIE + 4)[0] == 0xAF11; movie = put(log1[MOVIE:MOVIE + size])
     mv = [put(log1[o:o + struct.unpack_from('<I', log1, o)[0]]) for o in STORY_MOVIES]
     # The opening after New Game: LoG1's story text, font and palette
