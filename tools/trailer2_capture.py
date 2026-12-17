@@ -167,7 +167,8 @@ def _kk_taught(t):
 
 
 @step('sb_field', 'kk_taught')
-def _sb_field(t): run(w8(SEL, 0), t); go(34, t); run(hp_full() + ['60'], t)   # a battlefield with enemies to throw it at (B: a ki blast, not the picker)
+def _sb_field(t):                                                      # a battlefield to throw it over (B: a ki blast, not the picker)
+    run(w8(SEL, 0), t); text_done(t); go(34, t); text_done(t); run(hp_full() + ['60'], t)
 
 
 # the party (party_test's steps): Krillin at Kame House, Piccolo at the Lookout, Vegeta at Capsule Corp
@@ -296,8 +297,8 @@ def _instant(n):                                                       # the pic
 
 @clip('spirit_bomb')
 def _spirit_bomb(n):
-    c = Clip(n, 'sb_field'); fight(c, 140, keep=False); c.go(w8(SEL, skills().index(19)) + hp_full())
-    c.rec((240, 'B'), (200, '')); c.done()
+    c = Clip(n, 'sb_field'); c.go(w8(SEL, skills().index(19)) + hp_full())
+    c.rec((20, ''), (240, 'B'), (240, '')); c.done()
 
 
 @clip('vegeta')
