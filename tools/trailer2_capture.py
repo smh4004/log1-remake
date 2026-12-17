@@ -297,8 +297,9 @@ def _instant(n):                                                       # the pic
 
 @clip('spirit_bomb')
 def _spirit_bomb(n):
-    c = Clip(n, 'sb_field'); c.go(w8(SEL, skills().index(19)) + hp_full())
-    c.rec((20, ''), (240, 'B'), (240, '')); c.done()
+    a = area_map(34); x = next(x for x in range(160, 480, 8) if all(fits(a, x + k, 272) for k in range(0, 64, 8)))     # open ground ahead
+    c = Clip(n, 'sb_field'); c.go(w8(SEL, skills().index(19)) + hp_full() + place(x, 272, 3))
+    c.rec((30, ''), (20, 'B'), (200, '')); c.done()
 
 
 @clip('vegeta')
