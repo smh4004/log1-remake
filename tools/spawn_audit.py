@@ -2,7 +2,7 @@
 
 For every area of the converted data (out/converted/log1data): LoG1's own people and enemies at their spots, and every spot the remake
 adds (side quests, the films' villains and soldiers, Namek, the party, Yardrat) where the build puts it (log1_areas.spot). A spot is
-bad when no standing place the player can reach on foot (log1_areas.reach) is within 24 px of it. Prints the bad ones (--all: every
+bad when it isn't a standing place the player can reach on foot (log1_areas.reachable). Prints the bad ones (--all: every
 spot) and exits 1 if any of the remake's own spots is bad. LoG1's own spots are reported; the build moves the unreachable ones.
 """
 import os, sys
@@ -50,17 +50,19 @@ if __name__ == '__main__':
         for d in range(0, 200, 4):                                          # where the build used to put it: the nearest fitting place
             old = next(((x + ox, y + oy) for ox in range(-d, d + 1, 4) for oy in range(-d, d + 1, 4) if max(abs(ox), abs(oy)) == d and A.fits(a, x + ox, y + oy)), None)
             if old: break
-        new = A.spot(a, x, y); ok = old and near_reach(a, *old)
+        new = A.spot(a, x, y); ok = old and A.reachable(a, *old)
         if not ok: bad_ours += 1
         if every or not ok: print('%-3d %-28s at %-12s was %-12s %-15s now %s' % (n, what, (x, y), old, 'ok' if ok else 'UNREACHABLE', new))
     lo = 0
     for f in sorted(os.listdir(os.path.join(L, 'assets', 'maps'))):
         if not (f.startswith('area') and f.endswith('.tmx')): continue
-        n = int(f[4:6]); a = area(n)
+        n = int(f[4:6])
+        if not os.path.exists(os.path.join(L, 'assets', 'areas', 'area%02d.json' % n)): continue
+        a = area(n)
         for s in a.info.get('actors', []):
             if s['x'] <= 0 and s['y'] <= 0: continue
-            ok = A.reachable(a, s['x'], s['y']) or near_reach(a, s['x'], s['y'])
+            ok = A.reachable(a, s['x'], s['y'])
             if not ok: lo += 1
-            if every or not ok: print('%-3d LoG1 %-23s at %-12s %s' % (n, s['sprite'], (s['x'], s['y']), 'ok' if ok else 'UNREACHABLE -> %s' % (A.spot(a, s['x'], s['y']),)))
+            if every or not ok: print('%-3d LoG1 %-5s %-17s at %-12s %s' % (n, 'enemy' if s['kind'] == 2 else 'npc', s['sprite'], (s['x'], s['y']), 'ok' if ok else 'UNREACHABLE -> %s' % (A.spot(a, s['x'], s['y']),)))
     print('remake spots unreachable before:', bad_ours, '| LoG1 spots unreachable:', lo)
     sys.exit(0)
