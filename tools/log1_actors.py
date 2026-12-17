@@ -8,9 +8,9 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, 'tools'), os.path.join(ROOT, 'vendor', 'gero-tools', 'tools')]
 import log1_sprites as S, sprites  # noqa: E402
-import log1_turles, log1_cooler, log1_dodoria  # noqa: E402
+import log1_turles, log1_cooler, log1_dodoria, log1_ape  # noqa: E402
 MADE = {'turles': log1_turles.cellf, 'turles2': log1_turles.cellf_fruit, 'cooler': log1_cooler.cellf, 'dodoria': log1_dodoria.cellf}   # look -> its frames' maker
-BOSSES = {'cooler2': log1_cooler.final_frames}                          # look -> its 64x64 frames' maker (l2, bf): a boss-class actor
+BOSSES = {'cooler2': log1_cooler.final_frames, 'great_ape_gohan': log1_ape.frames}   # look -> its 64x64 frames' maker (l2, bf): a boss-class actor
 BOSS_CLASS = 0x10                                                       # record flags' high byte: Buu's Fury gives these 4 KB of OBJ VRAM a frame
 BIG = ('oozaru1', 'oozaru2')                                            # taller than an actor's frame; src/flight.c draws them
 ROWS, ST_REFS = 256, (0xFCE4, 0xFD70, 0x1BA90, 0x24F28, 0x279DC, 0x2CD18, 0x2F5E4, 0x32D3C, 0x335B8, 0x39BD4, 0x39D90, 0x3A384, 0x3A698)

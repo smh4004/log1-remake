@@ -125,7 +125,7 @@ FILMS = [
          phases=[phase('crew', [soldier('Amond', 'hench1', 'amond', (255, 170, 110), (150, 70, 30)),
                                 soldier('Cacao', 'hench3', 'cacao', (200, 200, 220), (80, 80, 110)),
                                 soldier('Daiz', 'hench5', 'daiz', (240, 120, 140), (130, 40, 60))], [1001, 1002, 1003], 1000),
-                 phase('one', [dict(name='Gohan', sprite='oozaru1', look='great_ape_gohan', moveset=6, extra=12, big=dict(rows=(0, 1, 5)))], [940], 1006,
+                 phase('one', [dict(name='Gohan', sprite='oozaru1', look='great_ape_gohan', moveset=6, extra=12, tall=True)], [940], 1006,
                        [('turles', "Kakarot's brat came to help? Then let's see what a real Saiyan child can do."),
                         ('narrator', "Turles throws a ball of light into the sky: a Power Ball, a full moon in the middle of the day. Gohan looks up."),
                         ('narrator', "Gohan's eyes go red. He grows, and grows, into a roaring Great Ape."),
@@ -290,7 +290,7 @@ def checks(st):
 
 def big_data(actors, s):
     """A big villain's figure for src/flight.c's 32x64 sprite: three poses (two walking, one casting), each four directions of 2 KB.
-    The Great Ape is LoG1's own 32x64 sprite; giant Slug is Piccolo's frames in Slug's colours at twice the size (a pose too wide for that
+    Giant Slug is Piccolo's frames in Slug's colours at twice the size (a pose too wide for that
     keeps its walking frame)."""
     import log1_actors, log1_sprites as S
     rec = S.record(actors.log1, actors.log1[S.SETS + actors.names.index(s['sprite'])]); cmap = S.colour_map(actors.log1, rec, actors.r, s.get('tint'))
