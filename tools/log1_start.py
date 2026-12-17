@@ -67,7 +67,7 @@ def remaster(palette, pixels):
     box = np.zeros(a.shape, bool); box[101:136, 0:126] = True; box[136:160, 0:218] = True     # the FUNimation logo; the copyright lines
     m = ndimage.binary_dilation(box & ~bg, np.ones((3, 3), bool), 2) & box
     m[102:136, 2:40] = True                                             # the FUNimation emblem, whole (its dark field is blue too)
-    m = ndimage.binary_closing(m, np.ones((5, 5), bool)) & box
+    m = (ndimage.binary_closing(m, np.ones((5, 5), bool)) | m) & box    # (closing erodes at the picture's edges: keep what was marked there)
     Y, X = np.mgrid[0:160, 0:240]; TH = np.degrees(np.arctan2(Y - BURST[1], X - BURST[0])); RR = np.hypot(X - BURST[0], Y - BURST[1])
     S = bg & ~ndimage.binary_dilation(m, np.ones((3, 3), bool))
     order = np.argsort(TH[S]); st, sr, si = TH[S][order], RR[S][order], a[S][order]
