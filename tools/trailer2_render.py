@@ -22,11 +22,11 @@ HALF = BAR / 2
 
 # start, end, clip, first frame, view, text, text size. A clip of None is black.
 SHOTS = [
-    (0, b(2), 'ssj', 240, 'full', 'YOU BEAT FRIEZA.', 104),
+    (0, b(2), 'ssj', 560, 'full', 'YOU BEAT FRIEZA.', 104),
     (b(2), b(3), 'fly_map', 100, 'full', 'YOU SAVED THE WORLD.', 104),
     (b(3), b(4), 'new_boot', 165, 'full', "THINK IT'S OVER?", 110),
     (b(4), b(5), None, 0, 'black', 'THINK AGAIN.', 170),
-    (b(5), b(6), 'cooler1', 165, 'full', 'COOLER', 140),
+    (b(5), b(6), 'cooler1', 175, 'full', 'COOLER', 140),
     (b(6), b(7), 'cooler2', 150, 'full', '...AND HIS FINAL FORM', 96),
     (b(7), b(8), 'turles3', 40, 'full', 'TURLES', 140),
     (b(8), b(9), 'slug2', 160, 'full', 'LORD SLUG', 140),
@@ -51,8 +51,8 @@ SHOTS = [
     (b(28), b(29), 'ape', 1380, 'fit', 'PLUS THE WHOLE ORIGINAL STORY', 84),
     (b(29), b(30), 'fly_namek', 0, 'full', 'FLY TO NAMEK', 110),
     (b(30), b(31), 'fight_base', 120, 'full', 'REAL FIGHTS', 120),
-    (b(31), b(32), 'ssj', 320, 'full', 'SUPER SAIYAN', 120),
-    (b(32), b(33), 'frieza', 60, 'full', None, 0),
+    (b(31), b(32), 'ssj', 306, 'full', 'SUPER SAIYAN', 120),
+    (b(32), b(33), 'cooler_crew', 60, 'full', None, 0),
     (b(33), b(35), 'new_boot', 400, 'full', "ON BUU'S FURY'S ENGINE", 96),
 ] + [(round(b(35) + k * HALF, 3), round(b(35) + (k + 1) * HALF, 3), c, f, 'full', None, 0) for k, (c, f) in enumerate(
     (('cooler2', 260), ('slug2', 200), ('turles3', 230), ('bardock1', 120), ('vegeta', 130), ('piccolo', 80), ('krillin', 180), ('turles1', 90)))] + [
