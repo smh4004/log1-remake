@@ -147,7 +147,8 @@ def build(r, log1, ids, story, named, actors):
             if s['kind'] == 2 and (n, sid) in {(k[0], v[1]) for k, v in story.forms.items()}: continue   # this form arrives when the one before it falls (Vegeta)
             if s['kind'] == 2:
                 d_ = story.death_script(n, sid, put); row = actors.row(s['sprite'], d_ or 0, story.boss_gives_exp(n, sid), None, n, False); ch = actors.actor(s['sprite'], True)   # story enemies like the robbers fight as normal enemies
-                beat_ = story.beaten_flag(n, sid); foes_out.append((n, foe_i, s['x'], s['y'], put(struct.pack('<8I', 0x0800FD55, (0x20000 | beat_) if beat_ else (log1_movies.wild(n, s['x'], s['y']) or 0) if s['show'] == 0 else cond, row, (s['y'] << 16) | s['x'], ch, 0x080555A0, 1, 0x080716EC)))); foe_i += 1; assert foe_i <= 64; continue
+                ex, ey = (s['x'], s['y']) if reachable(a, s['x'], s['y']) else spot(a, s['x'], s['y'])          # LoG1's enemies on ground the player can't walk to come down to it
+                beat_ = story.beaten_flag(n, sid); foes_out.append((n, foe_i, ex, ey, put(struct.pack('<8I', 0x0800FD55, (0x20000 | beat_) if beat_ else (log1_movies.wild(n, ex, ey) or 0) if s['show'] == 0 else cond, row, (ey << 16) | ex, ch, 0x080555A0, 1, 0x080716EC)))); foe_i += 1; assert foe_i <= 64; continue
             idx = BF_IDX.get(s['sprite']) or actors.actor(s['sprite'], False)
             talk = named.get('talk_set%02d' % s['param'], 0); offs.append(len(recs))
             recs += struct.pack('<9I', 0x0800A223, 0x32, 0x08017DA3, cond, (s['y'] << 16) | s['x'], talk, idx, 1, 0)
@@ -158,9 +159,9 @@ def build(r, log1, ids, story, named, actors):
                 boss(sid, story.hostile[(n, sid)], idx); cur = sid
                 while (n, cur) in story.forms: f_, nxt = story.forms[(n, cur)]; boss(nxt, f_, 0); cur = nxt      # the next form takes over
         import worldmap_cond
-        foe_i = story.side.install(n, a, fits, r, actors, put, named, spawns, foes_out, follows, walkins, foe_i, BF_IDX, worldmap_cond.cond_code)
+        foe_i = story.side.install(n, a, reachable, r, actors, put, named, spawns, foes_out, follows, walkins, foe_i, BF_IDX, worldmap_cond.cond_code)   # every added spot: ground the player can walk to
         if n == log1_yardrat.AREA:                           # Yardrat's people (post-game)
-            for b in log1_yardrat.install(n, a, fits, r, actors, put, named, spawns): offs.append(len(recs)); recs += b
+            for b in log1_yardrat.install(n, a, reachable, r, actors, put, named, spawns): offs.append(len(recs)); recs += b
         if n == 17:                                          # Officer Pudding stands in the City from the start
             offs.append(len(recs)); recs += bytes(r[story.side.board_rec - 8 - BB:story.side.board_rec - 8 - BB + 36])
         # story characters: waiting until they join the player, then at the escort's end with their after-talk

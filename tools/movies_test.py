@@ -80,12 +80,9 @@ from log1_areas import fits  # noqa: E402
 AREA = {}
 def area_map(n): return AREA.setdefault(n, MC.Area(os.path.join(ROOT, 'out', 'converted', 'log1data'), n))
 def spot(n, x, y):
-    """Where log1_side's foe() puts an enemy asked for at (x, y): the nearest place it fits."""
-    a = area_map(n)
-    for d in range(0, 200, 4):
-        for ox in range(-d, d + 1, 4):
-            for oy in range(-d, d + 1, 4):
-                if max(abs(ox), abs(oy)) == d and fits(a, x + ox, y + oy): return x + ox, y + oy
+    """Where log1_side's foe() puts an enemy asked for at (x, y): the nearest place the player can walk up to (log1_areas.spot)."""
+    import log1_areas
+    return log1_areas.spot(area_map(n), x, y)
 SPOTS = {}
 for f in M.FILMS:
     for ph in f['phases']: SPOTS[id(ph)] = [spot(f['area'], *at) for at in M.spots(f, ph)]

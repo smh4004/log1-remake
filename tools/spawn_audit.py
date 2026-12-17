@@ -44,7 +44,7 @@ def ours():
 
 
 if __name__ == '__main__':
-    every = '--all' in sys.argv; bad_ours = 0
+    every = '--all' in sys.argv; bad_ours = still = 0
     for n, what, (x, y) in ours():
         a = area(n); old = None
         for d in range(0, 200, 4):                                          # where the build used to put it: the nearest fitting place
@@ -52,6 +52,7 @@ if __name__ == '__main__':
             if old: break
         new = A.spot(a, x, y); ok = old and A.reachable(a, *old)
         if not ok: bad_ours += 1
+        if not A.reachable(a, *new): still += 1
         if every or not ok: print('%-3d %-28s at %-12s was %-12s %-15s now %s' % (n, what, (x, y), old, 'ok' if ok else 'UNREACHABLE', new))
     lo = 0
     for f in sorted(os.listdir(os.path.join(L, 'assets', 'maps'))):
@@ -63,6 +64,7 @@ if __name__ == '__main__':
             if s['x'] <= 0 and s['y'] <= 0: continue
             ok = A.reachable(a, s['x'], s['y'])
             if not ok: lo += 1
+            if not ok and s['kind'] == 2 and not A.reachable(a, *A.spot(a, s['x'], s['y'])): still += 1
             if every or not ok: print('%-3d LoG1 %-5s %-17s at %-12s %s' % (n, 'enemy' if s['kind'] == 2 else 'npc', s['sprite'], (s['x'], s['y']), 'ok' if ok else 'UNREACHABLE -> %s' % (A.spot(a, s['x'], s['y']),)))
-    print('remake spots unreachable before:', bad_ours, '| LoG1 spots unreachable:', lo)
-    sys.exit(0)
+    print('unreachable with the old rule: %d of the remake\'s, %d of LoG1\'s | still unreachable now: %d' % (bad_ours, lo, still))
+    sys.exit(1 if still else 0)
