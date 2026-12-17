@@ -3,6 +3,7 @@
 Screens go in as plain mode 4 pictures, and the boot code (src/boot.c) runs before Buu's Fury's start-up. Nothing from the ROMs is stored in the repo.
 """
 import os, struct, subprocess, tempfile
+import numpy as np
 from PIL import Image
 import build_flight
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -13,7 +14,10 @@ STORY_MOVIES = (0x4E4F44, 0x1CA168)                                    # the two
 TITLE_SONG, GAME_OVER_SONG = 15, 17                                    # LoG1's song numbers: 15 plays from the intro movie through the title, 17 on its game over screen (sub_08004D5C)
 BF_DEATH_TRACK = 8                                                     # the track Buu's Fury's "You have died!" script plays
 BF_TITLE_TRACK, TRACK_BASE, TABLE_REF = 45, 53, 0x8F8
-MENU_X, MENU_Y = (0x524A, 0x5284), ((0x5256, 88), (0x5294, 102))        # the title menu's position, moved to where LoG1 has Press Start
+MENU_X, MENU_Y = (0x524A, 0x5284), (0x5256, 0x5294)                    # the title menu's x (both rows) and each row's y, in Buu's Fury's code
+MENU_AT = (48, 98, 112)                                                # ...on the remastered title: centred under the logo, in the cleared ground
+                                                                       # (the arrow is drawn 4 px left of x; a row's text 24 px below its y)
+BURST = (140, 100)                                                     # the centre of the title picture's blue rays, fitted to their edges
 BF_TITLE_PICS, BF_TITLE_PAL = (0x5414, 0x1E744, 0x1E9E0), 0x5458         # the title and menu screens' picture pointers, and the title's palette, in Buu's Fury
 OVERLAY_RANGES = ((0x51E8, 0x5228), (0x1E4A0, 0x1E540), (0x1E774, 0x1E810))
 MENU = (1, 2, 6, 16, 24, 25, 28, 31, 62, 64, 65, 77, 78, 79, 80, 109, 110, 111, 113, 127)   # palette entries the title menu draws with, measured on Buu's Fury
@@ -46,6 +50,39 @@ def nop(r, off, halves):
     for i in range(halves): struct.pack_into('<H', r, off + 2 * i, 0x46C0)
 
 
+def remaster(palette, pixels):
+    """The title's picture, remastered from LoG1's logo screen (SPLASH): the whole logo, "The Legacy of Goku" too, which the picture behind
+    Press Start (TITLE) lacks. The FUNimation logo and the two copyright lines (still on the splash before the movie) give way to the
+    picture's own blue rays, so the menu sits on clear ground under the logo (the owner, Dec 16: "a revamped better title screen
+    remastered"). Each cleared pixel takes the colour of a clean background pixel on the same ray from the burst's centre, at a near
+    radius (one of the three nearest, for the rays' grain), scaled by the background's measured fall-off with radius, and stays one of the
+    picture's own colours. Seeded, so every build makes the same picture."""
+    from scipy import ndimage
+    a = np.frombuffer(pixels, np.uint8).reshape(160, 240).copy(); v = np.array(struct.unpack('<256H', palette[:512]))
+    P = np.stack([(v & 31) << 3, (v >> 5 & 31) << 3, (v >> 10 & 31) << 3], 1).astype(float); rgb = P[a]
+    R, G, Bl = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    bg = (Bl >= 80) & (Bl > R + 40) & (Bl > G + 25) & (R + G < 200)        # the rays' blues (not the logo, Goku or the text's white and shadow)
+    box = np.zeros(a.shape, bool); box[101:136, 0:126] = True; box[136:160, 0:218] = True     # the FUNimation logo; the copyright lines
+    m = ndimage.binary_dilation(box & ~bg, np.ones((3, 3), bool), 2) & box
+    m[102:136, 2:40] = True                                             # the FUNimation emblem, whole (its dark field is blue too)
+    m = ndimage.binary_closing(m, np.ones((5, 5), bool)) & box
+    Y, X = np.mgrid[0:160, 0:240]; TH = np.degrees(np.arctan2(Y - BURST[1], X - BURST[0])); RR = np.hypot(X - BURST[0], Y - BURST[1])
+    S = bg & ~ndimage.binary_dilation(m, np.ones((3, 3), bool))
+    order = np.argsort(TH[S]); st, sr, si = TH[S][order], RR[S][order], a[S][order]
+    lum = (P[si] * [0.3, 0.59, 0.11]).sum(1); k = np.polyfit(sr, lum, 1)  # the background darkens outwards
+    keep = np.unique(si); Pk = P[keep]; rng = np.random.default_rng(1)
+    st2 = np.concatenate([st - 360, st, st + 360]); idx3 = np.tile(np.arange(len(st)), 3)
+    for y, x in zip(*np.nonzero(m)):
+        t, r = TH[y, x], RR[y, x]
+        for win in (1.0, 2.0, 4.0, 8.0):
+            lo, hi = np.searchsorted(st2, t - win), np.searchsorted(st2, t + win); cand = idx3[lo:hi]
+            if len(cand) >= 6: break
+        near = cand[np.argsort(np.abs(sr[cand] - r))[:6]]; j = near[rng.integers(0, min(3, len(near)))]
+        col = P[si[j]] * (k[0] * r + k[1]) / (k[0] * sr[j] + k[1])
+        a[y, x] = keep[((Pk - col) ** 2).sum(1).argmin()]
+    return palette, a.tobytes()
+
+
 def title_picture(palette, pixels, bf_palette, menu):
     """The menu is drawn on the picture with Buu's Fury's colours, so those palette entries stay and the picture's own colours move to spare ones."""
     used = sorted(set(pixels)); free = [i for i in range(1, 256) if i not in used and i not in menu]; moved = {}; pal = bytearray(palette)
@@ -70,7 +107,7 @@ def install(r, log1, L, menu):
     r[table + 20 * BF_TITLE_TRACK:table + 20 * BF_TITLE_TRACK + 20] = r[table + 20 * (TRACK_BASE + TITLE_SONG):table + 20 * (TRACK_BASE + TITLE_SONG) + 20]
     r[table + 20 * BF_DEATH_TRACK:table + 20 * BF_DEATH_TRACK + 20] = r[table + 20 * (TRACK_BASE + GAME_OVER_SONG):table + 20 * (TRACK_BASE + GAME_OVER_SONG) + 20]
     # Title picture
-    pal, pix = image(log1, gfx, TITLE); bf_pal = bytes(r[0x5652C:0x5652C + 512]); pal, pix = title_picture(pal, pix, bf_pal, menu)
+    pal, pix = remaster(*image(log1, gfx, SPLASH)); bf_pal = bytes(r[0x5652C:0x5652C + 512]); pal, pix = title_picture(pal, pix, bf_pal, menu)
     pic = put(struct.pack('<II', 0, len(pix)) + pix); struct.pack_into('<I', r, BF_TITLE_PAL, put(pal))
     for lit in BF_TITLE_PICS:
         assert struct.unpack_from('<I', r, lit)[0] == 0x083BE3D4; struct.pack_into('<I', r, lit, pic)
@@ -88,8 +125,8 @@ def install(r, log1, L, menu):
         p, x = image(log1, gfx, head); rows += struct.pack('<III', put(p), put(x), hold)
     rows += bytes(12); screens = put(bytes(rows))
     p, x = image(log1, gfx, SPLASH); splash = put(struct.pack('<III', put(p), put(x), 180))
-    for o in MENU_X: r[o] = 75
-    for o, y in MENU_Y: r[o] = y
+    for o in MENU_X: r[o] = MENU_AT[0]
+    for o, y in zip(MENU_Y, MENU_AT[1:]): r[o] = y
     size = struct.unpack_from('<I', log1, MOVIE)[0]; assert struct.unpack_from('<H', log1, MOVIE + 4)[0] == 0xAF11; movie = put(log1[MOVIE:MOVIE + size])
     mv = [put(log1[o:o + struct.unpack_from('<I', log1, o)[0]]) for o in STORY_MOVIES]
     # The opening after New Game: LoG1's story text, font and palette
