@@ -7,7 +7,8 @@ about 53 px tall in a 64x64 cell, against Goku's 32.
 
 Frames are 64x64 cells, one OBJ piece each (Buu's Fury gives class 0x10 actors 4 KB of OBJ VRAM a frame), like Cooler's final form. His feet
 are on one row in every direction (the sheet's "feet", 57): his walk's forward foot and a hit's stumble reach 5 rows lower, and nothing may
-touch the cell's edge. (LoG's own boss frames keep their feet on row 63, 7 below the actor's spot; his are 1 below it.) His side view faces left with its middle on column
+touch the cell's edge. That row is passed on to log1_actors.big_frame, which places it 7 rows below the actor's spot, on his shadow, as LoG's
+own boss frames have their feet (on row 63 of theirs). His side view faces left with its middle on column
 32, as the engine mirrors it about the cell's middle to face right. His colours are his own ramps (fur, tan, red), each mapped to the nearest
 distinct entries of Buu's Fury's sprite palette, so no palette entry changes.
 """
@@ -43,9 +44,12 @@ def lut(pal):
 
 
 def frames(l2, bf):
-    """{Buu's Fury slot: [down frames, up frames, side frames]} of 64x64 cells in Buu's Fury's colours (log1_actors.Actors.boss makes the actor)."""
-    rows, pal, _ = sheet(); m = lut(pal)
-    return {slot: [[m[c] for c in rows[anim, d]] for d in DIRS] for slot, anim in SLOTS.items()}
+    """{Buu's Fury slot: [down frames, up frames, side frames]} of 64x64 cells in Buu's Fury's colours, and 'feet': their feet's row
+    (log1_actors.Actors.boss makes the actor)."""
+    rows, pal, lay = sheet(); m = lut(pal)
+    out = {slot: [[m[c] for c in rows[anim, d]] for d in DIRS] for slot, anim in SLOTS.items()}
+    out['feet'] = lay['rows'][0]['feet']                                 # his feet's row: drawn where everyone's are, on his shadow
+    return out
 
 
 def check(bf):

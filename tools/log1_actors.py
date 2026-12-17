@@ -50,7 +50,7 @@ class Actors:
     def boss(self, key, maker):
         """A boss-class enemy (the enemy template with class 0x10) whose slots are maker(l2, bf)'s 64x64 frames, each one OBJ piece of at most
         64x64 (Gero's notes: class 0x10 actors get 4 KB of OBJ VRAM a frame; Super Android 13 walks, punches and dies that way)."""
-        l2 = open(os.path.join(ROOT, 'rom', 'log12.gba'), 'rb').read()[0x800000:]; frames = maker(l2, self.r)
+        l2 = open(os.path.join(ROOT, 'rom', 'log12.gba'), 'rb').read()[0x800000:]; frames = dict(maker(l2, self.r)); feet = frames.pop('feet', 63)
         tp = self.table[T_ENEMY] - BB; n = struct.unpack_from('<I', self.r, tp)[0] & 0xFF; R = bytearray(self.r[tp:tp + 0x54 + 4 * n]); struct.pack_into('<I', R, 0x50, 0)
         R[3] = BOSS_CLASS
         for i in range(n):
@@ -59,7 +59,7 @@ class Actors:
             want = struct.unpack_from('<I', self.r, a - BB)[0]; dirs = frames.get(i, frames[0])
             if len(dirs[0]) != want: dirs = [[ims[j * len(ims) // want] for j in range(want)] for ims in dirs]
             ptrs = []
-            for k in range(want): ptrs += [big_frame(self.ins, dirs[0][k]), big_frame(self.ins, dirs[1][k]), big_frame(self.ins, dirs[2][k]), big_frame(self.ins, dirs[2][k], True)]
+            for k in range(want): ptrs += [big_frame(self.ins, dirs[0][k], feet=feet), big_frame(self.ins, dirs[1][k], feet=feet), big_frame(self.ins, dirs[2][k], feet=feet), big_frame(self.ins, dirs[2][k], True, feet)]
             struct.pack_into('<I', R, 0x54 + 4 * i, self.ins.put(struct.pack('<I', want) + struct.pack('<%dI' % len(ptrs), *ptrs)))
         self.ids[key] = len(self.table) + 9; self.table.append(self.ins.put(bytes(R)))
         return self.ids[key]
@@ -134,10 +134,11 @@ class Actors:
         return len(self.table) - COUNT, self.ins.cur
 
 
-def big_frame(ins, img, mirror=False):
-    """A boss-class frame: the art of a 64x64 cell (feet on its bottom row, mirrored about its middle) as ONE OBJ piece of at most 64x64,
-    placed as sprites.Inserter places a 32x32 cell's."""
-    ch, cw = img.shape; ys, xs = np.nonzero(img)
+def big_frame(ins, img, mirror=False, feet=None):
+    """A boss-class frame: the art of a 64x64 cell (feet on row `feet`, its bottom row by default; mirrored about its middle) as ONE OBJ
+    piece of at most 64x64, placed as sprites.Inserter places a 32x32 cell's: the feet 7 rows below the actor's spot, where his shadow is.
+    Feet above the bottom row leave room under them for a forward step that reaches lower."""
+    ch, cw = img.shape; ys, xs = np.nonzero(img); ch = ch if feet is None else feet + 1
     if not len(ys): ys, xs = np.array([ch - 1]), np.array([cw // 2])
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
     (px, py, w, h), = sprites.cover(x1 - x0, y1 - y0)
