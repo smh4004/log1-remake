@@ -265,7 +265,7 @@ def film_clips(key):
     k, f = FILM[key]; crew = {tuple(at) for at in SPOTS[id(f['phases'][0])]}
 
     def crew_clip(n):
-        c = Clip(n, 'land_' + key); fight(c, 480, only=crew, keep=False); c.done()
+        c = Clip(n, 'land_' + key); fight(c, 480, only=crew); c.done()
     CLIPS[key + '_crew'] = crew_clip
     for i, ph in enumerate(f['phases'][1:], 1):
         def boss_clip(n, tag='%s%d' % (key, i)):
